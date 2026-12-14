@@ -1,5 +1,6 @@
+name: zt-server
 services:
-  myztplanet:
+  zt-server:
     image: harbor.workspace.net/base/vpn/zt-server:1797213032
     container_name: zt-server
     restart: unless-stopped
