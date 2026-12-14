@@ -17,7 +17,7 @@ RUN set -x\
 # make zerotier-one
 RUN set -x\
     && cd ZeroTierOne\
-    && make -j$(nproc) ZT_NONFREE=1 \
+    && make -j$(nproc) ZT_NONFREE=1 ZT_SSO_SUPPORTED=0 \
     && make install\
     && echo "make success!"\
     && zerotier-one -d || true\
