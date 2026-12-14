@@ -1,6 +1,6 @@
 #!/bin/sh
 set -e
-IMAGE="harbor.workspace.net/base/vpn/zt-server:$(date +%s)"
+IMAGE="harbor.workspace.net/base/vpn/zt-node:$(date +%s)"
 docker build -t "${IMAGE}" .
 sed -i.bak "s|^    image: .*|    image: ${IMAGE}|" compose.yaml
 rm -f compose.yaml.bak

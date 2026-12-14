@@ -1,22 +1,12 @@
-name: zt-server
+name: zt-node
 services:
-  zt-server:
-    image: harbor.workspace.net/base/vpn/zt-server:1797213032
-    container_name: zt-server
+  zt-node:
+    image: harbor.workspace.net/base/vpn/zt-node:1797239997
+    container_name: zt-node
     restart: unless-stopped
-    ports:
-      - "24748:24748/tcp"
-      - "24748:24748/udp"
-      - "28443:28443/tcp"
-    environment:
-      IP_ADDR4: "${IP_ADDR4}"
-      IP_ADDR6: ""
-      ZT_PORT: "24748"
-      API_PORT: "28443"
-      ZTNCUI_USER: "${ZTNCUI_USER}"
-      ZTNCUI_PASS: "${ZTNCUI_PASS}"
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun
     volumes:
-      - ./data/zerotier/dist:/app/dist
-      - ./data/zerotier/ztncui:/app/ztncui
       - ./data/zerotier/one:/var/lib/zerotier-one
-      - ./data/zerotier/config:/app/config

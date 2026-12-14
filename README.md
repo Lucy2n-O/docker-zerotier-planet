@@ -1,25 +1,12 @@
-# planet
+# zt-node
 
-自建 ZeroTier Planet 根服务器 + ztncui 网络管理界面，本地源码构建，Docker Compose 运行。
+ZeroTier 客户端节点容器，本地源码构建，Docker Compose 运行。
 
-基于 [xubiaolin/docker-zerotier-planet](https://github.com/xubiaolin/docker-zerotier-planet) 定制。
-
-## 主要定制(建议生产环境找AI读skills技能修改Planet端口和镜像名称)
-
-- Alpine 3.24，apk 使用中科大源
-- ZeroTierOne 1.16.2 本地源码构建（`ZeroTierOne/`，[zerotier/ZeroTierOne](https://github.com/zerotier/ZeroTierOne)），`ZT_NONFREE=1` 启用控制器
-- ztncui 本地源码构建（`ztncui/`，[key-networks/ztncui](https://github.com/key-networks/ztncui) master）
-- Planet 端口 `24748`（TCP/UDP），管理界面端口 `28443`
-- 公网 IPv4 在 `.env` 中配置（不入库），IPv6 禁用
-- 管理账户与密码在 `.env` 中配置（不入库）
-- 文件服务（原 3000 端口）已禁用，planet 文件手动拷贝
-- 镜像：`harbor.workspace.net/base/vpn/zt-server:<秒级时间戳>`
+仅客户端：不含控制器、不生成 planet、不含 ztncui 管理界面。planet 与网络由 master 分支的服务器提供。
 
 ## 构建与运行
 
-构建与运行分离，仓库需包含 `ZeroTierOne/` 与 `ztncui/` 源码目录。
-
-首次使用先 `cp .env.example .env`，填入服务器公网 IPv4 与管理账户密码。
+仓库需包含 `ZeroTierOne/` 源码目录（1.16.2）。
 
 ```bash
 ./build.sh            # 首次或需要新镜像时：构建并把新 tag 写回 compose.yaml
@@ -27,38 +14,49 @@ docker compose up -d  # 日常启动，永不触发构建
 docker compose down   # 停止
 ```
 
-本地没有对应镜像时 `up -d` 会尝试从 harbor 拉取，请先执行 `./build.sh`。
+镜像：`harbor.workspace.net/base/vpn/zt-node:<秒级时间戳>`。本地没有对应镜像时 `up -d` 会尝试从 harbor 拉取，请先执行 `./build.sh`。
 
-## 数据与 planet 文件
+## 接入自建 planet
 
-运行数据持久化在 `./data/zerotier/`（已 gitignore）：
-
-| 目录 | 内容 |
-| --- | --- |
-| `dist/` | planet 与 moon 文件 |
-| `one/` | 节点身份、密钥与网络数据 |
-| `ztncui/` | 管理界面账户与网络配置 |
-| `config/` | 端口与 IP 记录 |
-
-初始化仅在数据目录为空时执行；修改环境变量后重启不会重新生成 planet。
-
-分发 planet 到客户端（Linux 示例）：
+1. 把 master 服务器上的 planet 文件放到本机数据目录（启动前）：
 
 ```bash
-scp ./data/zerotier/dist/planet user@client:/var/lib/zerotier-one/planet
-# 随后重启客户端 ZeroTier 服务
+mkdir -p ./data/zerotier/one
+scp user@master:.../data/zerotier/dist/planet ./data/zerotier/one/planet
 ```
 
-Windows 客户端路径：`C:\ProgramData\ZeroTier\One\planet`。
+2. 启动容器后取节点地址，并在 master 的管理界面中授权该节点：
 
-## 管理界面
+```bash
+docker exec zt-node zerotier-cli info
+docker exec zt-node zerotier-cli join <网络ID>
+docker exec zt-node zerotier-cli listnetworks
+```
 
-`http://<公网IPv4>:28443`，账户密码即 `.env` 中配置的值。
+## 数据
 
-登录后：创建网络 → 在网络页面勾选授权接入设备。
+`./data/zerotier/one` 挂载为容器内 `/var/lib/zerotier-one`，保存节点身份（`identity.*`）、planet、已加入网络等，删除后节点地址会变。
+
+需要调整中继等参数时，可在宿主机创建 `./data/zerotier/one/local.conf`，`zerotier-one` 检测到变化会自动重载：
+
+```json
+{
+    "settings": {
+        "primaryPort": 30272,
+        "secondaryPort": 31272,
+        "tertiaryPort": 32272,
+        "bind": [ "0.0.0.0" ],
+        "forceTcpRelay": false,
+        "allowTcpFallbackRelay": true
+    }
+}
+```
+
+内容必须是合法 JSON，否则 `zerotier-one` 启动时会直接退出。
 
 ## 注意事项
 
-- 防火墙/安全组需放行 `24748/tcp`、`24748/udp`、`28443/tcp`
-- ZeroTier 1.16 起控制器为商业 source-available 许可（`nonfree/`），个人使用无碍，商业托管受限
-- 升级或迁移前备份整个 `data/zerotier/`
+- 容器需要 `NET_ADMIN` 能力与 `/dev/net/tun` 设备（compose 已配置），宿主内核需支持 tun
+- 不发布任何端口，无需放行防火墙；节点主动向 planet 发起 UDP 连接
+- 节点位于容器网络命名空间内，ZeroTier 网络内其他成员可访问容器内服务，但访问不到宿主机上的服务
+- 升级或迁移前备份整个 `data/zerotier/one/`
