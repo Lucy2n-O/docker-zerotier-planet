@@ -24,7 +24,7 @@ function init_zerotier_data() {
     cp -r ${BACKUP_PATH}/zerotier-one/* $ZEROTIER_PATH
 
     cd $ZEROTIER_PATH
-    openssl rand -hex 16 > authtoken.secret
+    openssl rand -hex 16 | tr -d '\n' > authtoken.secret
     ./zerotier-idtool generate identity.secret identity.public
     ./zerotier-idtool initmoon identity.public > moon.json
 
