@@ -1,0 +1,21 @@
+services:
+  myztplanet:
+    image: harbor.workspace.net/base/vpn/zt-server:1797213032
+    container_name: myztplanet
+    restart: unless-stopped
+    ports:
+      - "24748:24748/tcp"
+      - "24748:24748/udp"
+      - "28443:28443/tcp"
+    environment:
+      IP_ADDR4: "${IP_ADDR4}"
+      IP_ADDR6: ""
+      ZT_PORT: "24748"
+      API_PORT: "28443"
+      ZTNCUI_USER: "${ZTNCUI_USER}"
+      ZTNCUI_PASS: "${ZTNCUI_PASS}"
+    volumes:
+      - ./data/zerotier/dist:/app/dist
+      - ./data/zerotier/ztncui:/app/ztncui
+      - ./data/zerotier/one:/var/lib/zerotier-one
+      - ./data/zerotier/config:/app/config
