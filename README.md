@@ -4,7 +4,7 @@
 
 基于 [xubiaolin/docker-zerotier-planet](https://github.com/xubiaolin/docker-zerotier-planet) 定制。
 
-## 主要定制
+## 主要定制(建议生产环境找AI读skills技能修改Planet端口和镜像名称)
 
 - Alpine 3.24，apk 使用中科大源
 - ZeroTierOne 1.16.2 本地源码构建（`ZeroTierOne/`，[zerotier/ZeroTierOne](https://github.com/zerotier/ZeroTierOne)），`ZT_NONFREE=1` 启用控制器
