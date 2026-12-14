@@ -1,7 +1,7 @@
 services:
   myztplanet:
     image: harbor.workspace.net/base/vpn/zt-server:1797213032
-    container_name: myztplanet
+    container_name: zt-server
     restart: unless-stopped
     ports:
       - "24748:24748/tcp"

@@ -1,4 +1,4 @@
-FROM alpine:3.24 as builder
+FROM alpine:3.24 AS builder
 
 ENV TZ=Asia/Shanghai
 
@@ -16,11 +16,8 @@ RUN set -x\
 
 # make zerotier-one
 RUN set -x\
-    && curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y\
-    && source "$HOME/.cargo/env"\
     && cd ZeroTierOne\
-    && make ZT_SYMLINK=1 ZT_NONFREE=1 \
-    && make -j ZT_NONFREE=1 \
+    && make -j$$(nproc) ZT_NONFREE=1 \
     && make install\
     && echo "make success!"\
     && zerotier-one -d || true\
