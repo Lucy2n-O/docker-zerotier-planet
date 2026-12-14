@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: zt-node
+  namespace: zt-node        # 部署时改成目标命名空间（需已存在）
+  labels:
+    app: zt-node
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate          # 同一份本地数据目录，不能两个 Pod 同时写
+  selector:
+    matchLabels:
+      app: zt-node
+  template:
+    metadata:
+      labels:
+        app: zt-node
+    spec:
+      # 多节点集群请取消注释，固定到同一节点（hostPath 是节点本地存储）
+      # nodeSelector:
+      #   kubernetes.io/hostname: <节点名>
+      containers:
+        - name: zt-node
+          image: harbor.workspace.net/base/vpn/zt-node:1797239997
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            capabilities:
+              add: [ NET_ADMIN ]
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/zerotier-one
+            - name: tun
+              mountPath: /dev/net/tun
+      volumes:
+        - name: data
+          hostPath:
+            path: /opt/docker-zerotier-planet/data/zerotier/one
+            type: DirectoryOrCreate
+        - name: tun
+          hostPath:
+            path: /dev/net/tun
+            type: CharDevice

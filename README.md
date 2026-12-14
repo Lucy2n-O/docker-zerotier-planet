@@ -60,3 +60,21 @@ docker exec zt-node zerotier-cli listnetworks
 - 不发布任何端口，无需放行防火墙；节点主动向 planet 发起 UDP 连接
 - 节点位于容器网络命名空间内，ZeroTier 网络内其他成员可访问容器内服务，但访问不到宿主机上的服务
 - 升级或迁移前备份整个 `data/zerotier/one/`
+
+## k3s 部署
+
+`k8s/zt-node.yaml` 是与 compose 等价的 k8s 清单（local 存储，hostPath 落在节点本地），与 compose 互不影响，二选一使用。
+
+部署前必须按实际情况修改：
+
+- `metadata.namespace`：清单不创建 Namespace，部署时改成已存在的目标命名空间
+- `image`：与 `./build.sh` 构建出的 tag 保持一致
+- 多节点集群取消 `nodeSelector` 注释，把 Pod 固定到同一节点
+
+节点本地数据目录为 `/opt/docker-zerotier-planet/data/zerotier/one`，planet 文件同样在启动前放到该目录。
+
+```bash
+kubectl apply -f k8s/zt-node.yaml
+kubectl -n <命名空间> exec deploy/zt-node -- zerotier-cli info
+kubectl -n <命名空间> exec deploy/zt-node -- zerotier-cli join <网络ID>
+```
