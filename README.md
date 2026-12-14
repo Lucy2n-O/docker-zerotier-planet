@@ -51,6 +51,22 @@ scp ./data/zerotier/dist/planet user@client:/var/lib/zerotier-one/planet
 
 Windows 客户端路径：`C:\ProgramData\ZeroTier\One\planet`。
 
+## 节点配置（local.conf）
+
+容器跑起来后可在宿主机创建 `./data/zerotier/one/local.conf`（容器内 `/var/lib/zerotier-one/local.conf`），`zerotier-one` 检测到文件变化会自动重载，无需重启：
+
+```json
+{
+    "settings": {
+        "bind": [ "0.0.0.0" ],
+        "forceTcpRelay": false,
+        "allowTcpFallbackRelay": true
+    }
+}
+```
+
+`bind` 为监听的地址（`0.0.0.0` 即通配），`forceTcpRelay` 是否强制走 TCP 中继，`allowTcpFallbackRelay` 是否允许 TCP 回退中继。内容必须是合法 JSON，否则 `zerotier-one` 启动时会直接退出。
+
 ## 管理界面
 
 `http://<公网IPv4>:28443`，账户密码即 `.env` 中配置的值。
