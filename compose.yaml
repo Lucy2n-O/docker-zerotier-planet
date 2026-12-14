@@ -4,6 +4,7 @@ services:
     image: harbor.workspace.net/base/vpn/zt-node:1797239997
     container_name: zt-node
     restart: unless-stopped
+    network_mode: host
     cap_add:
       - NET_ADMIN
     devices:

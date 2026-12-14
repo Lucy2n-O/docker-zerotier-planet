@@ -64,7 +64,7 @@ docker exec zt-node zerotier-cli listnetworks
 
 - 容器需要 `NET_ADMIN` 能力与 `/dev/net/tun` 设备（compose 已配置），宿主内核需支持 tun
 - 不发布任何端口，无需放行防火墙；节点主动向 planet 发起 UDP 连接
-- 节点位于容器网络命名空间内，ZeroTier 网络内其他成员可访问容器内服务，但访问不到宿主机上的服务
+- compose 使用 host 网络模式：zt* 网卡直接建在宿主机网络命名空间，ZeroTier 网络内其他成员可按网络授权访问宿主机上的服务
 - 升级或迁移前备份整个 `data/zerotier/one/`
 
 ## k3s 部署
@@ -78,6 +78,8 @@ docker exec zt-node zerotier-cli listnetworks
 - 多节点集群取消 `nodeSelector` 注释，把 Pod 固定到同一节点
 
 节点本地数据目录为 `/opt/docker-zerotier-planet/data/zerotier/one`，planet 文件同样在启动前放到该目录。
+
+Pod 未开启 hostNetwork：zt* 网卡建在 Pod 自己的网络命名空间内，其他成员可访问 Pod 内服务，但访问不到节点上的服务。
 
 ```bash
 kubectl apply -f k8s/zt-node.yaml
