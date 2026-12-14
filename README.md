@@ -54,6 +54,12 @@ docker exec zt-node zerotier-cli listnetworks
 
 内容必须是合法 JSON，否则 `zerotier-one` 启动时会直接退出。
 
+## 网卡 MTU
+
+容器启动后 `entrypoint.sh` 会在后台每 5 秒把 `/sys/class/net/zt*`（加入网络时新建的 zt 网卡）的 MTU 设为 1280，控制器下发的 MTU 会被覆盖。改值需修改 `entrypoint.sh` 顶部的 `MTU=` 并重新执行 `./build.sh`。
+
+其他成员仍按网络自身的 MTU 发包，对端发来的超大包可能被丢弃；需要完全一致时请在 master 控制器上把该网络的 MTU 也设为 1280。
+
 ## 注意事项
 
 - 容器需要 `NET_ADMIN` 能力与 `/dev/net/tun` 设备（compose 已配置），宿主内核需支持 tun

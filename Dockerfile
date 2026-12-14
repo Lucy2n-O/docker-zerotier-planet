@@ -17,14 +17,16 @@ FROM alpine:3.24
 ENV TZ=Asia/Shanghai
 
 COPY --from=builder /app/ZeroTierOne/zerotier-one /usr/sbin/zerotier-one
+COPY entrypoint.sh /entrypoint.sh
 
 RUN set -x \
     && sed -i 's|dl-cdn.alpinelinux.org|mirrors.ustc.edu.cn|g' /etc/apk/repositories \
     && apk update \
-    && apk add --no-cache libstdc++ tzdata \
+    && apk add --no-cache libstdc++ tzdata iproute2 \
+    && chmod +x /entrypoint.sh \
     && ln -s zerotier-one /usr/sbin/zerotier-cli \
     && ln -s zerotier-one /usr/sbin/zerotier-idtool
 
 VOLUME [ "/var/lib/zerotier-one" ]
 
-CMD [ "/usr/sbin/zerotier-one" ]
+ENTRYPOINT [ "/entrypoint.sh" ]
