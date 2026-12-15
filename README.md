@@ -73,6 +73,8 @@ Windows 客户端路径：`C:\ProgramData\ZeroTier\One\planet`。
 
 登录后：创建网络 → 在网络页面勾选授权接入设备。
 
+![登录页](docs/login.png)
+
 ## 注意事项
 
 - 防火墙/安全组需放行 `24748/tcp`、`24748/udp`、`28443/tcp`
