@@ -262,6 +262,22 @@ code[style*="white-space: pre"] {
   color: var(--c-danger);
 }
 
+.card .table th,
+.card .table td {
+  white-space: nowrap;
+  padding: 8px 10px;
+}
+
+.card .table td .form-control {
+  width: 100%;
+  min-width: 72px;
+  max-width: 130px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
 /* ---------- forms ---------- */
 
 label {
@@ -448,6 +464,77 @@ span[style*="color: green"] { color: var(--c-success) !important; font-weight: 6
 span[style*="color: orange"] { color: var(--c-warn) !important; font-weight: 600; }
 span[style*="color: red"] { color: var(--c-danger) !important; font-weight: 600; }
 span[style*="color: gray"] { color: var(--c-text-muted) !important; }
+
+/* ---------- network detail ---------- */
+
+.net-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin: 6px 0 20px;
+}
+
+.net-actions .btn {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 6px clamp(4px, 0.9vw, 14px);
+  font-size: clamp(10.5px, 1.15vw, 13px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(150px, 220px) minmax(0, 1fr);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  background-color: rgba(255, 255, 255, 0.28);
+  margin-bottom: 20px;
+}
+
+.detail-key,
+.detail-value {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--c-border-light);
+  font-size: 13px;
+  min-width: 0;
+}
+
+.detail-key {
+  font-weight: 600;
+  color: var(--c-text-muted);
+  background-color: rgba(255, 255, 255, 0.22);
+  border-right: 1px solid var(--c-border-light);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.detail-value {
+  word-break: break-word;
+}
+.detail-value code[style*="white-space: pre"] {
+  margin: 0;
+  padding: 6px 10px;
+  background-color: rgba(255, 255, 255, 0.35);
+}
+
+.detail-value code:empty {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--c-text-muted);
+}
+
+.detail-value code:empty::after {
+  content: "\2014";
+}
+
+.detail-grid > :nth-last-child(-n+2) {
+  border-bottom: 0;
+}
 
 /* ---------- helpers ---------- */
 
