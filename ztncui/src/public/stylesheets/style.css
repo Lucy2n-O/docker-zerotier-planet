@@ -140,6 +140,15 @@ body {
   margin: 40px auto;
 }
 
+.card-narrow .page-title {
+  margin-bottom: 6px;
+  padding-bottom: 10px;
+}
+
+.card-narrow p {
+  margin-bottom: 22px;
+}
+
 .site-footer {
   flex-shrink: 0;
   background-color: var(--c-surface);
