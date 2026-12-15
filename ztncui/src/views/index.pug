@@ -6,17 +6,20 @@
 extends controller_layout
 
 block content
-  h1!= title
-
-  h2
-    a(href='https://zerotier.com' target='_blank') ZeroTier 
-    | network controller UI by 
-    a(href='https://key-networks.com' target='_blank') Key Networks
+  h1.page-title Network controller
 
   if error
-     b #{error}
+    .alert.alert-danger
+      strong #{error}
   else
-    h4 This network controller has a ZeroTier address of <b>#{zt_status.address}</b>
-    h4 ZeroTier version <b>#{zt_status.version}</b>
-    h4
-      a(href='/controller/networks') List all networks on this network controller
+    .stat-row
+      .stat-card
+        .stat-label ZeroTier address
+        .stat-value= zt_status.address
+      .stat-card
+        .stat-label ZeroTier version
+        .stat-value= zt_status.version
+
+    .quick-actions
+      a.btn.btn-primary(href='/controller/networks' role='button') Networks
+      a.btn.btn-default(href='/controller/network/create' role='button') Add network

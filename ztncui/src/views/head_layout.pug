@@ -31,9 +31,7 @@ html(lang='en')
             span.icon-bar
             span.icon-bar
             span.icon-bar
-          a.navbar-brand(href='https://key-networks.com' target='_blank')
-            img(src='/images/key-logo.svg' alt='Key Networks logo' height='25px' width='25px' style='display: inline')
-            |  Key Networks
+          span.navbar-brand ZT-Server
         .collapse.navbar-collapse(id='BarNav')
           ul.nav.navbar-nav
             block nav_items
@@ -43,4 +41,9 @@ html(lang='en')
                 a(href='/logout')
                   span.glyphicon.glyphicon-log-out
                   |  Logout
-    block body_content
+    main.page-main
+      block body_content
+    footer.site-footer
+      .container-fluid
+        | ztncui by 
+        a(href='https://key-networks.com' target='_blank') Key Networks

@@ -6,8 +6,10 @@
 extends login_layout
 
 block login_content
-  h1!= title
+  h1.page-title ZeroTier network controller UI
 
-  h2
-    a(href='https://zerotier.com' target='_blank') ZeroTier 
-    | network controller UI
+  p.text-muted Sign in to manage the networks on this controller.
+
+  a.btn.btn-primary(href='/login' role='button')
+    span.glyphicon.glyphicon-log-in
+    |  Login

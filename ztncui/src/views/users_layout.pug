@@ -12,11 +12,11 @@ block nav_items
   +nav_item('create_user', 'Create user', '/users/create')
 
 block body_content
-  .container(style='margin-top:50px')
-    .row
-      .col-sm-12
-        if error
-           b #{error}
-        else
-          h1= title
-          block users_content
+  .container.page-container
+    .card
+      if error
+        .alert.alert-danger
+          strong #{error}
+      else
+        h1.page-title= title
+        block users_content
