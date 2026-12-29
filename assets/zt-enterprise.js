@@ -385,7 +385,7 @@
   }
 
   /* ---------- 调度：DOM 变化驱动，无轮询 ---------- */
-  const OURS = '.zt-top,.cg-wrap,.cg-zoom,.cg-mask,.zt-panel-h,.zt-rules,.zt-pgroups,.zt-pmask';
+  const OURS = '.zt-top,.cg-wrap,.cg-zoom,.cg-mask,.zt-panel-h,.zt-rules,.zt-pgroups,.zt-pmask,.zt-ipsnav,.zt-ips';
   const jobs = [];
   let pending = false;
   function runJobs() { pending = false; for (const f of jobs) f(); }
@@ -735,5 +735,43 @@
 
   window.__cg.add(tick);
   window.__ztProxies = true;
+  return 'ok';
+})();
+
+/* ZT-Client 归属页（ipsources 内嵌） */
+(() => {
+  if (window.__ztIps) return 'already';
+  const HASH = '#/ipsources';
+
+  function tick() {
+    const rows = document.querySelector('[class*="_rows_1di4i"]');
+    if (rows && !rows.querySelector('.zt-ipsnav')) {
+      const a = document.createElement('a');
+      a.className = '_row_1di4i_21 zt-ipsnav';
+      a.href = HASH;
+      a.innerHTML = '<div class="_label_1di4i_80">归属</div>';
+      rows.prepend(a);
+    }
+    const on = location.hash.indexOf(HASH) === 0;
+    const nav = document.querySelector('.zt-ipsnav');
+    if (nav) nav.classList.toggle('_rowActive_1di4i_68', on);
+    let wrap = document.querySelector('.zt-ips');
+    if (!on) { if (wrap) wrap.style.display = 'none'; return; }
+    const content = document.querySelector('[class*="_content_1s3k7"]');
+    if (!content) return;
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.className = 'zt-ips ips';
+      wrap.appendChild(document.getElementById('zt-ips-tpl').content.cloneNode(true));
+      content.appendChild(wrap);
+      const s = document.createElement('script');
+      s.src = 'assets/zt-ips.js';
+      wrap.appendChild(s);
+    } else if (wrap.parentElement !== content) content.appendChild(wrap);
+    wrap.style.display = '';
+  }
+
+  window.__cg.add(tick);
+  window.__ztIps = true;
   return 'ok';
 })();

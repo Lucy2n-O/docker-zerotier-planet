@@ -293,3 +293,63 @@ body.zt-out .zt-logout{display:none !important}
 .zt-opt-f span:not(.zt-lat){font-size:11px;color:#7a8894;letter-spacing:.3px;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .zt-opt-f .zt-lat{margin-left:auto}
 .zt-pick-tip{font-size:12px;color:#7a8894;padding:12px 0 2px;line-height:1.6}
+
+/* ===== 18. 归属页（ipsources 内嵌） ===== */
+.zt-ips{height:100%;overflow:auto}
+body.zt-out .zt-ips{display:none !important}
+
+/* ===== 19. 归属页组件样式（ipsources，作用域 .ips，不影响面板） ===== */
+.ips{
+  --bg:#e3e8ee;--card:rgba(236,241,246,.74);--card-line:rgba(255,255,255,.75);
+  --line:#dfe5ea;--text:#1f2c38;--muted:#5d6b78;--strong:#0b141b;--accent:#0072a3;
+  margin:0;padding:0;background:var(--bg);color:var(--text);
+  font:14px/1.6 -apple-system,system-ui,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.ips *{box-sizing:border-box}
+.ips .wrap{max-width:980px;margin:0 auto;padding:16px 16px 8px}
+.ips .card{background:var(--card);border:1px solid var(--card-line);border-radius:4px;box-shadow:0 1px 2px rgba(31,44,56,.06),0 6px 18px rgba(31,44,56,.07);padding:18px 20px 20px;margin-bottom:16px}
+.ips .card h2{margin:0 0 14px;padding-left:10px;font-size:14px;font-weight:600;line-height:1.2;color:var(--strong);border-left:3px solid var(--accent)}
+.ips .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.ips .card-head h2{margin:0}
+.ips .drawer{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .22s ease,visibility 0s .22s}
+.ips .drawer.open{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .22s ease,visibility 0s}
+.ips .drawer>div{overflow:hidden;min-height:0}
+.ips .search{display:flex;gap:8px;flex-wrap:wrap}
+.ips input[type=text]{flex:1 1 260px;min-width:0;height:34px;padding:0 10px;border:1px solid #cfd8df;border-radius:3px;background:#fff;color:var(--text);font:inherit;outline:none}
+.ips input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,114,163,.12)}
+.ips button{height:34px;padding:0 18px;border:1px solid var(--accent);border-radius:3px;background:var(--accent);color:#fff;font:inherit;cursor:pointer}
+.ips button:hover{background:#006189}
+.ips button.ghost{background:#fff;color:var(--accent);border-color:#cfd8df}
+.ips button.ghost:hover{background:#f4f8fa;border-color:var(--accent)}
+.ips button.sm{height:28px;padding:0 12px;font-size:12px}
+.ips button:disabled{opacity:.55;cursor:not-allowed}
+.ips button:disabled:hover{background:var(--accent)}
+.ips button.ghost:disabled:hover{background:#fff;border-color:#cfd8df}
+.ips .hint{margin:10px 0 0;font-size:12px;color:var(--muted)}
+.ips .hint.err{color:#c0392b}
+.ips .db{margin:6px 0 0;font-size:12px;color:var(--muted)}
+.ips .db.ok{color:#2e7d5b}
+.ips .db.err{color:#c0392b}
+.ips .card-head .db{margin:0;text-align:right;min-width:0}
+.ips .head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.ips .tag{padding:2px 8px;border-radius:3px;font-size:12px;background:rgba(0,114,163,.1);color:var(--accent)}
+.ips .ip{flex:1 1 auto;font-size:24px;font-weight:600;line-height:1.3;color:var(--strong);letter-spacing:.3px;word-break:break-all}
+.ips .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin:0;border-top:1px solid var(--line)}
+.ips .kv>div{display:flex;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.ips .kv dt{flex:0 0 88px;color:var(--muted)}
+.ips .kv dd{margin:0;color:var(--strong);word-break:break-word}
+.ips .src{margin:12px 0 0;font-size:12px;color:var(--muted)}
+.ips .kv.one{grid-template-columns:1fr}
+.ips .sub{margin-top:16px}
+.ips .sub.first{margin-top:0}
+.ips .kv.ptr{margin-top:16px}
+.ips .sub-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px;color:var(--muted);font-size:13px}
+.ips .sub-head .count{font-size:12px}
+.ips .domains{max-height:260px;overflow:auto;padding:10px 12px;border:1px solid var(--line);border-radius:3px;background:rgba(255,255,255,.55);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 16px;font-size:13px;color:var(--strong)}
+.ips .domains span{word-break:break-all}
+.ips .domains .empty{grid-column:1/-1;color:var(--muted)}
+@media (max-width:640px){
+  .ips .kv,.ips .domains{grid-template-columns:1fr}
+  .ips .ip{font-size:20px}
+}
