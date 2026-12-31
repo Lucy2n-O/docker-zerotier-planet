@@ -7,7 +7,7 @@
   const ZH = {Host:'主机', Process:'进程', DL:'下载量', UL:'上传量', 'DL Speed':'下载速度', 'UL Speed':'上传速度',
     Chains:'链路', Rule:'规则', Time:'持续时间', Source:'来源 IP', 'Destination IP':'目标 IP', Type:'类型'};
   const ICON_OUT = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>';
-  const state = { zoom: null, eff: 1 };
+  const state = { zoom: 1, eff: 1 };
   const idxOf = (names, name, d) => { const i = names.indexOf(name); return i >= 0 ? i : d; };
 
   /* ---------- 顶栏 ---------- */
@@ -301,27 +301,14 @@
   }
   function fit(wrap, grid) {
     const avail = Math.max(140, Math.floor(window.innerHeight - BAR - wrap.getBoundingClientRect().top - bottomPad(wrap) - 8));
-    const setS = s => {
-      grid.style.width = (wrap.clientWidth / s) + 'px';
-      grid.style.transform = 'scale(' + s + ')';
-      state.eff = s;
-    };
+    const s = state.zoom;
+    grid.style.width = (wrap.clientWidth / s) + 'px';
+    grid.style.transform = 'scale(' + s + ')';
+    state.eff = s;
     wrap.style.overflow = 'hidden';
-    if (state.zoom) { setS(state.zoom); }
-    else {
-      let lo = 0.25, hi = 1, best = 0.25;
-      for (let i = 0; i < 16; i++) {
-        const mid = (lo + hi) / 2;
-        setS(mid);
-        if (grid.scrollHeight * mid <= avail) { best = mid; lo = mid; } else { hi = mid; }
-      }
-      setS(best);
-      let guard = 0;
-      while (grid.scrollHeight * state.eff > avail && state.eff > 0.25 && guard++ < 60) setS(Math.max(0.25, state.eff - 0.005));
-    }
-    const need = Math.ceil(grid.scrollHeight * state.eff);
+    const need = Math.ceil(grid.scrollHeight * s);
     wrap.style.height = Math.min(avail, need) + 'px';
-    wrap.style.overflowY = (state.zoom && need > avail) ? 'auto' : 'hidden';
+    wrap.style.overflowY = need > avail ? 'auto' : 'hidden';
   }
   function sync() {
     document.querySelectorAll('.react-tabs__tab-panel').forEach(panel => {
@@ -364,15 +351,11 @@
     if (row.querySelector('.cg-zoom')) return;
     const zc = document.createElement('div');
     zc.className = 'cg-zoom';
-    zc.innerHTML = '<span>缩放</span><button data-a="out">－</button><span class="cg-zoom-val"></span><button data-a="in">＋</button><button data-a="auto">自适应</button>';
+    zc.innerHTML = '<span>缩放</span><button data-a="out">－</button><span class="cg-zoom-val"></span><button data-a="in">＋</button>';
     zc.addEventListener('click', e => {
       const a = e.target.getAttribute && e.target.getAttribute('data-a');
       if (!a) return;
-      if (a === 'auto') state.zoom = null;
-      else {
-        const base = state.zoom || state.eff;
-        state.zoom = Math.min(1, Math.max(0.3, Math.round((base + (a === 'in' ? 0.1 : -0.1)) * 100) / 100));
-      }
+      state.zoom = Math.min(1, Math.max(0.3, Math.round((state.zoom + (a === 'in' ? 0.1 : -0.1)) * 100) / 100));
       sync();
     });
     row.appendChild(zc);
@@ -380,8 +363,6 @@
   function updateZoomUI() {
     const v = document.querySelector('.cg-zoom-val');
     if (v) v.textContent = Math.round(state.eff * 100) + '%';
-    const auto = document.querySelector('.cg-zoom button[data-a="auto"]');
-    if (auto) auto.classList.toggle('cg-on', state.zoom === null);
   }
 
   /* ---------- 调度：DOM 变化驱动，无轮询 ---------- */
@@ -743,6 +724,61 @@
   if (window.__ztIps) return 'already';
   const HASH = '#/ipsources';
 
+  const IPS_HTML = `
+      <div class="wrap">
+        <section class="card">
+          <div class="card-head">
+            <h2>IP 查询</h2>
+            <p class="db" id="db-status">归属地库加载中…</p>
+          </div>
+          <form class="search" id="form" autocomplete="off">
+            <input id="q" type="text" placeholder="输入IPv4/IPv6地址" spellcheck="false" aria-label="IP 地址">
+            <button type="submit">查询</button>
+            <button type="button" class="ghost" id="btn-self">本机 IP</button>
+          </form>
+          <p class="hint" id="msg">正在检测本机 IP…</p>
+        </section>
+
+        <section class="card">
+          <div class="head">
+            <span class="tag" id="mode">本机 IP</span>
+            <span class="ip" id="ip">—</span>
+            <button type="button" class="ghost sm" id="btn-copy">复制</button>
+          </div>
+          <dl class="kv">
+            <div><dt>国家 / 地区</dt><dd id="f-country">—</dd></div>
+            <div><dt>大洲</dt><dd id="f-continent">—</dd></div>
+            <div><dt>国家代码</dt><dd id="f-iso">—</dd></div>
+            <div><dt>省份</dt><dd id="f-region">—</dd></div>
+            <div><dt>城市</dt><dd id="f-city">—</dd></div>
+            <div><dt>运营商</dt><dd id="f-isp">—</dd></div>
+            <div><dt>ASN</dt><dd id="f-asn">—</dd></div>
+            <div><dt>所属组织</dt><dd id="f-org">—</dd></div>
+          </dl>
+          <p class="src" id="src">—</p>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>IP 反查域名</h2>
+            <button type="button" class="ghost sm" id="btn-rev" aria-expanded="false" aria-controls="rev-drawer">查询</button>
+          </div>
+          <div class="drawer" id="rev-drawer">
+            <div>
+              <div class="sub first">
+                <div class="sub-head"><span>解析到该 IP 的域名</span><span class="count" id="rev-count"></span></div>
+                <div class="domains" id="rev-list"><span class="empty">—</span></div>
+              </div>
+              <dl class="kv one ptr">
+                <div><dt>PTR 记录</dt><dd id="f-ptr">—</dd></div>
+              </dl>
+              <p class="src" id="rev-src">—</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    `;
+
   function tick() {
     const rows = document.querySelector('[class*="_rows_1di4i"]');
     if (rows && !rows.querySelector('.zt-ipsnav')) {
@@ -762,7 +798,7 @@
     if (!wrap) {
       wrap = document.createElement('div');
       wrap.className = 'zt-ips ips';
-      wrap.appendChild(document.getElementById('zt-ips-tpl').content.cloneNode(true));
+      wrap.innerHTML = IPS_HTML;
       content.appendChild(wrap);
       const s = document.createElement('script');
       s.src = 'assets/zt-ips.js';
